@@ -1,44 +1,32 @@
+import { useState } from "react";
+
 import {
-  AppBar,
-  Avatar,
-  Badge,
   Box,
   CssBaseline,
-  Drawer,
-  IconButton,
-  InputBase,
-  List,
-  ListItem,
-  ListItemButton,
-  ListItemIcon,
-  ListItemText,
-  Paper,
   Toolbar,
-  Tooltip,
-  Typography,
+  useMediaQuery,
+  useTheme,
 } from "@mui/material";
 
 import {
   BusinessCenterOutlined,
   CodeOutlined,
   DashboardOutlined,
-  DarkModeOutlined,
   DescriptionOutlined,
   FlightTakeoffOutlined,
   HistoryOutlined,
   LocalLibraryOutlined,
-  NotificationsOutlined,
   PaymentsOutlined,
-  Search,
   SecurityOutlined,
   SettingsOutlined,
   StorefrontOutlined,
   ViewModuleOutlined,
 } from "@mui/icons-material";
 
-import { NavLink, Outlet, useLocation } from "react-router-dom";
+import { Outlet, useLocation } from "react-router-dom";
 
-const drawerWidth = 260;
+import Sidebar from "./components/Sidebar";
+import Topbar from "./components/Topbar";
 
 const menuItems = [
   {
@@ -103,158 +91,68 @@ const menuItems = [
   },
 ];
 
+const drawerWidth = 260;
+
 function MainLayout() {
   const location = useLocation();
 
+  const theme = useTheme();
+
+  const isMobile = useMediaQuery(
+    theme.breakpoints.down("md")
+  );
+
+  const [mobileOpen, setMobileOpen] =
+    useState(false);
+
   const currentPage =
-    menuItems.find((item) => item.path === location.pathname)?.label ||
-    "MentorixAI";
+    menuItems.find(
+      (item) => item.path === location.pathname
+    )?.label || "MentorixAI";
+
+  const handleDrawerToggle = () => {
+    setMobileOpen((prev) => !prev);
+  };
+
+  const handleNavigation = () => {
+    if (isMobile) {
+      setMobileOpen(false);
+    }
+  };
 
   return (
     <Box sx={{ display: "flex" }}>
       <CssBaseline />
 
-      <AppBar
-        position="fixed"
-        sx={{
-          zIndex: (theme) => theme.zIndex.drawer + 1,
-        }}
-      >
-        <Toolbar sx={{ gap: 2 }}>
-          <Typography
-            variant="h6"
-            noWrap
-            sx={{
-              minWidth: 180,
-              fontWeight: 600,
-            }}
-          >
-            {currentPage}
-          </Typography>
+      <Topbar
+        currentPage={currentPage}
+        isMobile={isMobile}
+        handleDrawerToggle={handleDrawerToggle}
+      />
 
-          <Paper
-            component="form"
-            onSubmit={(event) => event.preventDefault()}
-            sx={{
-              display: "flex",
-              alignItems: "center",
-              flexGrow: 1,
-              maxWidth: 600,
-              px: 2,
-              py: 0.5,
-              bgcolor: "background.paper",
-              boxShadow: "none",
-            }}
-          >
-            <Search sx={{ color: "text.secondary", mr: 1 }} />
-
-            <InputBase
-              placeholder="Search MentorixAI..."
-              inputProps={{
-                "aria-label": "Search MentorixAI",
-              }}
-              sx={{ flexGrow: 1 }}
-            />
-          </Paper>
-
-          <Box
-            sx={{
-              display: "flex",
-              alignItems: "center",
-              gap: 0.5,
-              ml: "auto",
-            }}
-          >
-            <Tooltip title="Switch theme">
-              <IconButton color="inherit" aria-label="Switch theme">
-                <DarkModeOutlined />
-              </IconButton>
-            </Tooltip>
-
-            <Tooltip title="Notifications">
-              <IconButton color="inherit" aria-label="Notifications">
-                <Badge badgeContent={3} color="error">
-                  <NotificationsOutlined />
-                </Badge>
-              </IconButton>
-            </Tooltip>
-
-            <Tooltip title="User profile">
-              <IconButton aria-label="User profile">
-                <Avatar
-                  sx={{
-                    width: 34,
-                    height: 34,
-                    fontSize: 15,
-                  }}
-                >
-                  MD
-                </Avatar>
-              </IconButton>
-            </Tooltip>
-          </Box>
-        </Toolbar>
-      </AppBar>
-
-      <Drawer
-        variant="permanent"
-        sx={{
-          width: drawerWidth,
-          flexShrink: 0,
-          "& .MuiDrawer-paper": {
-            width: drawerWidth,
-            boxSizing: "border-box",
-          },
-        }}
-      >
-        <Toolbar
-          sx={{
-            display: "flex",
-            justifyContent: "center",
-            fontWeight: "bold",
-            fontSize: 24,
-          }}
-        >
-          MentorixAI
-        </Toolbar>
-
-        <List sx={{ px: 1 }}>
-          {menuItems.map((item) => (
-            <ListItem key={item.path} disablePadding sx={{ mb: 0.5 }}>
-              <ListItemButton
-                component={NavLink}
-                to={item.path}
-                selected={location.pathname === item.path}
-                sx={{
-                  borderRadius: 2,
-                }}
-              >
-                <ListItemIcon
-                  sx={{
-                    minWidth: 40,
-                    color: "inherit",
-                  }}
-                >
-                  {item.icon}
-                </ListItemIcon>
-
-                <ListItemText primary={item.label} />
-              </ListItemButton>
-            </ListItem>
-          ))}
-        </List>
-      </Drawer>
+      <Sidebar
+        menuItems={menuItems}
+        location={location}
+        isMobile={isMobile}
+        mobileOpen={mobileOpen}
+        handleDrawerToggle={handleDrawerToggle}
+        handleNavigation={handleNavigation}
+      />
 
       <Box
         component="main"
         sx={{
           flexGrow: 1,
+          ml: {
+            md: `${drawerWidth}px`,
+          },
           p: 3,
-          bgcolor: "background.default",
           minHeight: "100vh",
+          bgcolor: "background.default",
         }}
       >
         <Toolbar />
+
         <Outlet />
       </Box>
     </Box>
