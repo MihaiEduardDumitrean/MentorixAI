@@ -23,6 +23,8 @@ import {
   TrendingUpOutlined,
 } from "@mui/icons-material";
 
+import { useAuth } from "../../context/AuthContext";
+
 const statistics = [
   {
     title: "AI Requests",
@@ -80,10 +82,16 @@ const modules = [
 ];
 
 function Dashboard() {
+  const { user } = useAuth();
+
+  console.log("Authenticated user:", user);
+
+  const firstName = user?.name?.trim().split(" ")[0] || "User";
+
   return (
     <Box>
       <Typography variant="h3" fontWeight="bold">
-        Welcome back, Mihai 👋
+        Welcome back, {firstName} 👋
       </Typography>
 
       <Typography color="text.secondary" sx={{ mb: 4 }}>
@@ -130,11 +138,7 @@ function Dashboard() {
           borderRadius: 4,
         }}
       >
-        <Typography
-          variant="h5"
-          fontWeight="bold"
-          gutterBottom
-        >
+        <Typography variant="h5" fontWeight="bold" gutterBottom>
           Quick Actions
         </Typography>
 
@@ -181,22 +185,17 @@ function Dashboard() {
             >
               <CardActionArea sx={{ height: "100%" }}>
                 <CardContent>
-                  <Stack
-                    spacing={2}
-                    alignItems="center"
-                    textAlign="center"
-                    py={2}
-                  >
+                  <Stack spacing={2} alignItems="center" py={2}>
                     {module.icon}
 
-                    <Typography
-                      variant="h5"
-                      fontWeight="bold"
-                    >
+                    <Typography variant="h5" fontWeight="bold">
                       {module.title}
                     </Typography>
 
-                    <Typography color="text.secondary">
+                    <Typography
+                      color="text.secondary"
+                      sx={{ textAlign: "center" }}
+                    >
                       {module.description}
                     </Typography>
                   </Stack>
